@@ -63,7 +63,8 @@ func main() {
 		log.Fatalf("Failed to listen: %v", err)
 	}
 
-	grpcServer := grpc.NewServer()
+	interceptor := grpc_user.AuthInterceptor(CheckJWTToken)
+	grpcServer := grpc.NewServer(grpc.UnaryInterceptor(interceptor))
 	pb.RegisterUserServiceServer(grpcServer, grpcUserServer)
 
 	go func() {
@@ -108,4 +109,12 @@ func shutdownGRPCServer(grpcServer *grpc.Server) {
 	log.Println("Shutting down gRPC server...")
 	grpcServer.GracefulStop()
 	log.Println("gRPC server exited gracefully")
+}
+
+func CheckJWTToken(token string) error {
+	_, err := util.ParseJWT(token)
+	if err != nil {
+		return err
+	}
+	return nil
 }
