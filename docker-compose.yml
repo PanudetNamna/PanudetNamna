@@ -3,30 +3,41 @@ version: "3.8"
 services:
   mongo:
     image: mongo:7
-    restart: always
     container_name: user-mongo
-    environment:
-      MONGO_INITDB_DATABASE: userdb
     ports:
       - "27017:27017"
     volumes:
       - mongo_data:/data/db
+    environment:
+      MONGO_INITDB_DATABASE: userdb
 
-  api:
+  rest-api:
     build: .
-    container_name: 7hunter-test
+    container_name: 7hunter-test-rest-api
     depends_on:
       - mongo
+    command: ./7hunter-test-rest
     environment:
       - CONFIG_PATH=config/config.yaml
       - SECRET_PATH=config/secret.env
-      # ถ้าต้องการ override config ด้วย env ก็เพิ่มได้ เช่น
-      # - JWT_SECRET=supersecretjwtkey
     ports:
       - "8080:8080"
     volumes:
       - ./config:/app/config
-      # - .:/app # ถ้าต้องการ hot reload (สำหรับ dev) ให้ใช้ air หรือ similar tool
+
+  grpc-api:
+    build: .
+    container_name: 7hunter-test-grpc
+    depends_on:
+      - mongo
+    command: ./7hunter-test-grpc
+    environment:
+      - CONFIG_PATH=config/config.yaml
+      - SECRET_PATH=config/secret.env
+    ports:
+      - "50051:50051"
+    volumes:
+      - ./config:/app/config
 
 volumes:
   mongo_data:

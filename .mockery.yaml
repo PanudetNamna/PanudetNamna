@@ -1,0 +1,12 @@
+with-expecter: true
+dir: "{{.InterfaceDir}}/{{.PackageName}}_mocks"
+mockname: "{{.InterfaceName}}"
+outpkg: "{{.PackageName}}_mocks"
+filename: "{{.InterfaceName}}.go"
+packages:
+  7hunter-test/internal/domain:
+    config:
+      recursive: true
+  7hunter-test/internal/infrastructure/http/user_handler:
+    config:
+      recursive: true

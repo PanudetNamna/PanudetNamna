@@ -1,4 +1,4 @@
-package application
+package user_service
 
 import (
 	"context"
@@ -11,5 +11,5 @@ func (s *userService) Update(ctx context.Context, id string, name, email string)
 	}
 	user.Name = name
 	user.Email = email
-	return s.userRepo.Update(ctx, user)
+	return s.userRepo.Update(ctx, *user)
 }

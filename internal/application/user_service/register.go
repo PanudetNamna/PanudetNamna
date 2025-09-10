@@ -1,13 +1,11 @@
-package application
+package user_service
 
 import (
 	"7hunter-test/internal/domain"
 	"7hunter-test/internal/util"
 	"context"
 	"errors"
-	"time"
 
-	"github.com/google/uuid"
 	"go.uber.org/zap"
 )
 
@@ -20,18 +18,18 @@ func (s *userService) Register(ctx context.Context, name, email, password string
 		return nil, errors.New("email already exists")
 	}
 
-	hashed, err := util.HashPassword(password)
+	hashed, err := s.hasher.HashPassword(password)
 	if err != nil {
 		util.ZapError(ctx, "service register hash error", zap.Error(err))
 		return nil, err
 	}
 
-	user := &domain.User{
-		ID:        uuid.NewString(),
+	user := domain.User{
+		ID:        s.uuidGenerator.NewString(),
 		Name:      name,
 		Email:     email,
 		Password:  hashed,
-		CreatedAt: time.Now(),
+		CreatedAt: s.systemClock.Now(),
 	}
 
 	err = s.userRepo.Create(ctx, user)
@@ -39,5 +37,5 @@ func (s *userService) Register(ctx context.Context, name, email, password string
 		return nil, err
 	}
 
-	return user, nil
+	return &user, nil
 }

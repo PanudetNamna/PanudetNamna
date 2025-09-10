@@ -1,8 +1,7 @@
-package application
+package user_service
 
 import (
 	"7hunter-test/internal/domain"
-	"7hunter-test/internal/util"
 	"context"
 	"errors"
 )
@@ -13,7 +12,7 @@ func (s *userService) Authenticate(ctx context.Context, email, password string) 
 		return nil, err
 	}
 
-	if !util.CheckPasswordHash(password, user.Password) {
+	if !s.hasher.CheckPasswordHash(password, user.Password) {
 		err := errors.New("invalid credentials")
 		return nil, err
 	}

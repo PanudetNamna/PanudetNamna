@@ -1,4 +1,3 @@
-// cmd/main.go
 package main
 
 import (
@@ -8,6 +7,7 @@ import (
 	rounter "7hunter-test/internal/infrastructure/http"
 	user_handler "7hunter-test/internal/infrastructure/http/user_handler"
 	mongo_repository "7hunter-test/internal/infrastructure/repository/mongo_repository"
+	"7hunter-test/internal/util"
 	"context"
 	"fmt"
 	"log"
@@ -42,9 +42,13 @@ func main() {
 	}
 	db := client.Database(config.Cfg.MongoDB.Database)
 
+	hasher := util.BcryptHasher{}
+	uuidGen := util.GoogleUUIDGenerator{}
+	clock := util.SystemClock{}
+
 	userCol := db.Collection("users")
 	userRepo := mongo_repository.NewmongoRepo(userCol)
-	userService := user_service.NewUserService(userRepo)
+	userService := user_service.NewUserService(userRepo, hasher, uuidGen, clock)
 	handler := user_handler.NewUserHandler(userService)
 
 	e := rounter.NewRouter(handler)

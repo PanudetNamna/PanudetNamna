@@ -11,6 +11,10 @@ type AppConfig struct {
 		Port int
 		Env  string
 	}
+	GRPC struct {
+		Port int
+		Env  string
+	}
 	MongoDB struct {
 		URI      string
 		Database string

@@ -20,7 +20,7 @@ func NewmongoRepo(col *mongo.Collection) *mongoRepo {
 	return &mongoRepo{col: col}
 }
 
-func (r *mongoRepo) Create(ctx context.Context, user *domain.User) error {
+func (r *mongoRepo) Create(ctx context.Context, user domain.User) error {
 	_, err := r.col.InsertOne(ctx, user)
 	if err != nil {
 		util.ZapError(ctx, "repo create user error", zap.Error(err), zap.String("email", user.Email))
@@ -68,7 +68,7 @@ func (r *mongoRepo) List(ctx context.Context) ([]*domain.User, error) {
 	return users, nil
 }
 
-func (r *mongoRepo) Update(ctx context.Context, user *domain.User) error {
+func (r *mongoRepo) Update(ctx context.Context, user domain.User) error {
 	update := bson.M{"$set": bson.M{"name": user.Name, "email": user.Email}}
 	_, err := r.col.UpdateOne(ctx, bson.M{"_id": user.ID}, update)
 	if err != nil {

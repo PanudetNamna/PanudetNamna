@@ -1,4 +1,4 @@
-package application
+package user_service
 
 import (
 	"7hunter-test/internal/domain"
