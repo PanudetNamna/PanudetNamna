@@ -11,7 +11,25 @@ import (
 	"go.uber.org/zap"
 )
 
-func ZapLoggerAndTraceMiddleware(next echo.HandlerFunc) echo.HandlerFunc {
+type IMiddleware interface {
+	ZapLoggerAndTraceMiddleware(next echo.HandlerFunc) echo.HandlerFunc
+	JWTAuthMiddleware(next echo.HandlerFunc) echo.HandlerFunc
+	LoggingMiddleware(next echo.HandlerFunc) echo.HandlerFunc
+}
+
+type middleware struct {
+	utilJwt util.IUtilJwt
+}
+
+var _ IMiddleware = middleware{}
+
+func NewMiddleware(utilJwt util.IUtilJwt) middleware {
+	return middleware{
+		utilJwt: utilJwt,
+	}
+}
+
+func (m middleware) ZapLoggerAndTraceMiddleware(next echo.HandlerFunc) echo.HandlerFunc {
 	logger, _ := zap.NewProduction()
 	return func(c echo.Context) error {
 		traceID := uuid.NewString()
@@ -24,7 +42,7 @@ func ZapLoggerAndTraceMiddleware(next echo.HandlerFunc) echo.HandlerFunc {
 	}
 }
 
-func JWTAuthMiddleware(next echo.HandlerFunc) echo.HandlerFunc {
+func (m middleware) JWTAuthMiddleware(next echo.HandlerFunc) echo.HandlerFunc {
 	return func(c echo.Context) error {
 		ctx := c.Request().Context()
 		logger := util.ZapLoggerFromContext(ctx)
@@ -39,7 +57,7 @@ func JWTAuthMiddleware(next echo.HandlerFunc) echo.HandlerFunc {
 			return c.JSON(http.StatusForbidden, map[string]string{"error": "forbidden"})
 		}
 		token := strings.TrimPrefix(auth, "Bearer ")
-		claims, err := util.ParseJWT(token)
+		claims, err := m.utilJwt.ParseJWT(token)
 		if err != nil {
 			logger.Warn("invalid JWT",
 				zap.String("traceID", traceID),
@@ -53,7 +71,7 @@ func JWTAuthMiddleware(next echo.HandlerFunc) echo.HandlerFunc {
 	}
 }
 
-func LoggingMiddleware(next echo.HandlerFunc) echo.HandlerFunc {
+func (m middleware) LoggingMiddleware(next echo.HandlerFunc) echo.HandlerFunc {
 	return func(c echo.Context) error {
 		start := time.Now()
 		err := next(c)

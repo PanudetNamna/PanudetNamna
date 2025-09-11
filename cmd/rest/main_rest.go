@@ -4,7 +4,7 @@ import (
 	user_service "7hunter-test/internal/application/user_service"
 	"7hunter-test/internal/config"
 	"7hunter-test/internal/domain"
-	rounter "7hunter-test/internal/infrastructure/http"
+	router "7hunter-test/internal/infrastructure/http"
 	user_handler "7hunter-test/internal/infrastructure/http/user_handler"
 	mongo_repository "7hunter-test/internal/infrastructure/repository/mongo_repository"
 	"7hunter-test/internal/util"
@@ -46,12 +46,15 @@ func main() {
 	uuidGen := util.GoogleUUIDGenerator{}
 	clock := util.SystemClock{}
 
+	utiJwt := util.NewUtilJwt([]byte(config.Secret.JWTSecret))
+	middleware := router.NewMiddleware(utiJwt)
+
 	userCol := db.Collection("users")
 	userRepo := mongo_repository.NewmongoRepo(userCol)
 	userService := user_service.NewUserService(userRepo, hasher, uuidGen, clock)
-	handler := user_handler.NewUserHandler(userService)
+	handler := user_handler.NewUserHandler(userService, utiJwt)
 
-	e := rounter.NewRouter(handler)
+	e := router.NewRouter(handler, middleware)
 
 	go func() {
 		port := config.Cfg.App.Port

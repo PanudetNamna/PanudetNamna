@@ -38,12 +38,12 @@ func bind(ctx echo.Context, data interface{}) error {
 
 type echoBinder struct{}
 
-var _ echo.Binder = new(echoBinder)
+var _ echo.Binder = (*echoBinder)(nil)
 
 func NewEchoBinder() *echoBinder {
 	return &echoBinder{}
 }
 
-func (ecb *echoBinder) Bind(data interface{}, ctx echo.Context) error {
-	return bind(ctx, data)
+func (ecb *echoBinder) Bind(i interface{}, c echo.Context) error {
+	return bind(c, i)
 }

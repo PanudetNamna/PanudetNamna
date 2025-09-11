@@ -2,7 +2,6 @@ package user_handler
 
 import (
 	"7hunter-test/internal/infrastructure/http/model"
-	"7hunter-test/internal/util"
 	"net/http"
 
 	"github.com/labstack/echo/v4"
@@ -25,7 +24,7 @@ func (h *userHandler) Login(c echo.Context) error {
 		})
 	}
 
-	token, _ := util.GenerateJWT(user.ID)
+	token, _ := h.utilJwt.GenerateJWT(user.ID)
 	resp := model.LoginResponse{Token: token}
 	return c.JSON(http.StatusOK, resp)
 }
